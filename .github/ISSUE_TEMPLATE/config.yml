@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: CC-BY-4.0 OR MIT OR Apache-2.0
+
+blank_issues_enabled: false
+
+contact_links:
+  - name: Security vulnerability disclosure
+    url: https://github.com/OWNER/REPO/security/advisories/new
+    about: |
+      For security issues, please use private disclosure rather than a
+      public issue. See SECURITY.md for the full policy and timeline.
+
+  - name: Discussion / question
+    url: https://github.com/OWNER/REPO/discussions
+    about: |
+      For open-ended questions, RFCs in their early stages, or
+      discussion that doesn't fit a bug or doc-improvement template.
+
+  - name: Code of Conduct concern
+    url: https://github.com/OWNER/REPO/blob/main/CODE_OF_CONDUCT.md
+    about: |
+      Concerns about community conduct should follow the procedure in
+      CODE_OF_CONDUCT.md, not be filed as public issues.

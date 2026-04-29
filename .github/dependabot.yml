@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: CC-BY-4.0 OR MIT OR Apache-2.0
+#
+# Dependabot keeps the CI workflow's pinned action SHAs current.
+# Per SECURITY_SKILLS.md §4.5, third-party actions are pinned by SHA;
+# Dependabot's job is to surface upstream updates as reviewable PRs
+# rather than letting pins rot.
+
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+    labels:
+      - "ci"
+      - "dependencies"
+    open-pull-requests-limit: 5
+    # Group related updates so review surface stays manageable.
+    groups:
+      ci-actions:
+        patterns:
+          - "*"

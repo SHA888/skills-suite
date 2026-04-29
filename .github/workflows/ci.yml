@@ -1,0 +1,129 @@
+# SPDX-License-Identifier: CC-BY-4.0 OR MIT OR Apache-2.0
+#
+# CI for the SKILLS suite itself. Implements the discipline described
+# in [SKILLS/DOCS_SKILLS.md](../../SKILLS/DOCS_SKILLS.md) §4.1 plus the SPDX-header check that makes the
+# tri-license arrangement enforceable.
+#
+# Per [SKILLS/SECURITY_SKILLS.md](../../SKILLS/SECURITY_SKILLS.md) §4.5: third-party actions are pinned by
+# commit SHA, not tag. Permissions are minimal at workflow level.
+# Dependabot (.github/dependabot.yml) tracks upstream updates.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  markdownlint:
+    name: markdownlint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        # actions/checkout@v4 — pin to SHA before publication.
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+      - name: Run markdownlint-cli2
+        # DavidAnson/markdownlint-cli2-action@v18 — pin to SHA before publication.
+        uses: DavidAnson/markdownlint-cli2-action@a850e785c0e8c7df2eb4f93b6810dac2bba31fc8
+        with:
+          globs: |
+            **/*.md
+            !LICENSES/**
+
+  spellcheck:
+    # Deferred. [SKILLS/DOCS_SKILLS.md](../../SKILLS/DOCS_SKILLS.md) §4.1 prescribes spell checking; the
+    # suite's own implementation will be wired when the project
+    # vocabulary stabilises and a `.cspell.json` is authored.
+    # Tracked in CHANGELOG.md "Known limitations" for v0.1.0.
+    name: spell check (deferred)
+    runs-on: ubuntu-latest
+    if: false
+    steps:
+      - run: echo "spell check is deferred for v0.1.0"
+
+  linkcheck:
+    name: link check (lychee)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+      - name: Restore lychee cache
+        # actions/cache@v4 — pin to SHA before publication.
+        uses: actions/cache@d4323d4df104b026a6aa633fdb11d772146be0bf
+        with:
+          path: .lycheecache
+          key: cache-lychee-${{ github.sha }}
+          restore-keys: cache-lychee-
+      - name: Run lychee
+        # lycheeverse/lychee-action@v2 — pin to SHA before publication.
+        uses: lycheeverse/lychee-action@82202e5e9c2f4ef1a55a3d02563e1cb6041e5332
+        with:
+          args: |
+            --no-progress
+            --cache
+            --max-cache-age 1d
+            --exclude-path LICENSES
+            --exclude 'example\.invalid'
+            --exclude 'OWNER/REPO'
+            './**/*.md'
+          fail: true
+
+  spdx-headers:
+    name: SPDX header check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+      - name: Verify SPDX headers
+        run: |
+          set -euo pipefail
+
+          # Every Markdown file outside LICENSES/ must carry the
+          # tri-license SPDX identifier. Per LICENSE.md.
+          # Scan the first 20 lines to allow YAML front matter (issue
+          # templates) to precede the SPDX comment.
+          missing=0
+          while IFS= read -r -d '' file; do
+            if ! head -20 "$file" | grep -qF 'SPDX-License-Identifier:'; then
+              echo "::error file=${file}::missing SPDX-License-Identifier header"
+              missing=$((missing + 1))
+            fi
+          done < <(
+            find . -type f -name '*.md' \
+              -not -path './LICENSES/*' \
+              -not -path './.git/*' \
+              -print0
+          )
+
+          if [ "$missing" -gt 0 ]; then
+            echo "Found ${missing} Markdown file(s) without SPDX headers." >&2
+            echo "Add: <!-- SPDX-License-Identifier: CC-BY-4.0 OR MIT OR Apache-2.0 -->" >&2
+            exit 1
+          fi
+
+  changelog-presence:
+    name: changelog presence (release branches)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/')
+    steps:
+      - name: Checkout
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+      - name: Verify CHANGELOG.md updated for release branch
+        run: |
+          # Per [SKILLS/RELEASE_SKILLS.md](../../SKILLS/RELEASE_SKILLS.md) §2.4: the changelog entry exists
+          # before the release tag. On release/* branches, we require
+          # the CHANGELOG.md to differ from main.
+          git fetch origin main --depth=1
+          if git diff --quiet origin/main -- CHANGELOG.md; then
+            echo "::error::CHANGELOG.md not updated on a release branch." >&2
+            exit 1
+          fi

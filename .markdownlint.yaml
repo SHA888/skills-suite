@@ -1,0 +1,14 @@
+# markdownlint configuration
+# SPDX-License-Identifier: CC-BY-4.0 OR MIT OR Apache-2.0
+
+# Disable line length - Markdown links and tables often exceed 80/120 chars
+MD013: false
+
+# Disable table column style - compact/loose is project preference
+MD060: false
+
+# Allow duplicate headings in changelog (Keep a Changelog format)
+MD024: false
+
+# PR templates and workflow files don't need h1 headings
+MD041: false

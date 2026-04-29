@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: CC-BY-4.0 OR MIT OR Apache-2.0
+# Pre-commit hooks for skills-suite
+# Install: pip install pre-commit && pre-commit install
+# Run manually: pre-commit run --all-files
+
+repos:
+  # Local hooks that use the project's own scripts
+  - repo: local
+    hooks:
+      - id: check-format
+        name: markdownlint
+        entry: make check-format
+        language: system
+        files: '\.md$'
+        pass_filenames: false
+        always_run: false
+
+      - id: check-links
+        name: lychee link check
+        entry: make check-links
+        language: system
+        files: '\.md$'
+        pass_filenames: false
+        stages: [manual]  # Slow; don't run on every commit
+
+      - id: check-spdx
+        name: SPDX header check
+        entry: make check-spdx
+        language: system
+        files: '\.md$'
+        pass_filenames: false
+
+      - id: check-adr
+        name: ADR format validation
+        entry: make check-adr
+        language: system
+        files: '^docs/adr/.*\.md$'
+        pass_filenames: false
+
+      - id: check-all
+        name: full quality gate
+        entry: make check
+        language: system
+        pass_filenames: false
+        stages: [manual]  # Run full gate manually or in CI
+
+  # Standard pre-commit hooks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+        files: '\.md$'
+      - id: end-of-file-fixer
+        files: '\.md$'
+      - id: check-yaml
+      - id: check-json
+      - id: check-added-large-files
+        args: ['--maxkb=500']

@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: CC-BY-4.0 OR MIT OR Apache-2.0
+#
+# CODEOWNERS — review routing for the SKILLS suite.
+# See: https://docs.github.com/en/repositories/managing-your-repositories-settings-and-features/customizing-your-repository/about-code-owners
+#
+# When adding new owners, also update MAINTAINERS.md.
+# Order matters: later patterns override earlier ones.
+
+# Default: everything routes to the maintainer.
+*                                    @SHA888
+
+# Governance and licensing changes require explicit maintainer review.
+# (Redundant with the default while there is one maintainer; matters
+# when the roster grows.)
+LICENSE.md                           @SHA888
+LICENSES/                            @SHA888
+GOVERNANCE.md                        @SHA888
+MAINTAINERS.md                       @SHA888
+CODE_OF_CONDUCT.md                   @SHA888
+SECURITY.md                          @SHA888
+
+# CI scaffolding — additional caution per SKILLS/SECURITY_SKILLS.md §4.5
+# (CI itself is attack surface).
+.github/workflows/                   @SHA888
+.github/dependabot.yml               @SHA888
+
+# Per-doc ownership (will diversify when the maintainer roster grows).
+SKILLS/*_SKILLS.md                    @SHA888
+SKILLS/SKILLS_INDEX.md               @SHA888
+README.md                            @SHA888
+
+# Planning artifacts — additional scrutiny per SKILLS/PLAN_SKILLS.md
+docs/adr/                             @SHA888
+docs/constraints.md                   @SHA888
+docs/ci-plan.md                       @SHA888
+docs/slo.md                           @SHA888

@@ -1,0 +1,10 @@
+# IDE
+.vscode/
+.idea/
+.windsurf/
+*.swp
+*.swo
+*~
+
+# Dependencies
+node_modules/

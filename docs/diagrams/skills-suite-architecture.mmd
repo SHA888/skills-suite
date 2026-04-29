@@ -1,0 +1,27 @@
+graph TD
+    A[Contributor PR] --> B[GitHub Actions CI]
+    B --> C{Local Quality Gate}
+
+    C -->|markdownlint| D[Markdown linting]
+    C -->|lychee| E[Link freshness check]
+    C -->|adr-tools| F[ADR section linting]
+
+    D --> G[Gate passed?]
+    E --> G
+    F --> G
+
+    G -->|Yes| H[Reviewer review]
+    G -->|No| I[PR blocked]
+
+    H --> J{One-way door?}
+    J -->|Yes| K[Require RFC + ADR]
+    J -->|No| L[Require ADR or issue link]
+
+    K --> M[Merge to main]
+    L --> M
+
+    M --> N[GitHub Pages deploy]
+
+    style A fill:#e1f5fe
+    style M fill:#c8e6c9
+    style I fill:#ffcdd2

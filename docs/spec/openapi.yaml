@@ -1,0 +1,120 @@
+openapi: 3.0.3
+info:
+  title: Skills Suite Validation Service
+  description: |
+    Example OpenAPI 3.0 spec demonstrating SKILLS/PLAN_SKILLS.md §3 step 7
+    (spec the boundaries). All public surfaces are marked; internal
+    endpoints use `x-internal: true`.
+  version: 0.1.0
+  contact:
+    name: Skills Suite Maintainers
+servers:
+  - url: https://api.example.com/v1
+    description: Production
+
+paths:
+  /validate/adr:
+    post:
+      summary: Validate an ADR against the template
+      description: |
+        Public endpoint. Validates a submitted ADR Markdown file against
+        the required sections defined in `docs/adr/template.md`.
+      operationId: validateAdr
+      tags: [Validation]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdrValidationRequest'
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdrValidationResult'
+        '400':
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed — ADR missing required sections
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdrValidationResult'
+
+  /internal/health:
+    get:
+      summary: Health check
+      description: Internal endpoint. Not part of the public API.
+      x-internal: true
+      operationId: healthCheck
+      tags: [Internal]
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            text/plain:
+              schema:
+                type: string
+                enum: ["ok"]
+
+components:
+  schemas:
+    AdrValidationRequest:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          description: Raw Markdown content of the ADR to validate.
+        strict:
+          type: boolean
+          default: false
+          description: |
+            If true, fail on warnings (e.g., missing YAML frontmatter).
+            If false, warnings are returned but the status is ok.
+
+    AdrValidationResult:
+      type: object
+      required: [valid, checkedSections]
+      properties:
+        valid:
+          type: boolean
+        checkedSections:
+          type: array
+          items:
+            $ref: '#/components/schemas/SectionCheck'
+        warnings:
+          type: array
+          items:
+            type: string
+
+    SectionCheck:
+      type: object
+      required: [section, present]
+      properties:
+        section:
+          type: string
+          enum:
+            - Context
+            - Decision
+            - Consequences
+            - Falsifying outcome
+            - Alternatives considered
+            - Supersedes
+        present:
+          type: boolean
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
