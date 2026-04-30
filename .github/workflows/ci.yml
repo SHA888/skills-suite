@@ -30,7 +30,7 @@ jobs:
     steps:
       - name: Checkout
         # actions/checkout@v4 — pin to SHA before publication.
-        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - name: Run markdownlint-cli2
         # DavidAnson/markdownlint-cli2-action@v18 — pin to SHA before publication.
         uses: DavidAnson/markdownlint-cli2-action@a850e785c0e8c7df2eb4f93b6810dac2bba31fc8
@@ -55,17 +55,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - name: Restore lychee cache
         # actions/cache@v4 — pin to SHA before publication.
-        uses: actions/cache@d4323d4df104b026a6aa633fdb11d772146be0bf
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae
         with:
           path: .lycheecache
           key: cache-lychee-${{ github.sha }}
           restore-keys: cache-lychee-
       - name: Run lychee
         # lycheeverse/lychee-action@v2 — pin to SHA before publication.
-        uses: lycheeverse/lychee-action@82202e5e9c2f4ef1a55a3d02563e1cb6041e5332
+        uses: lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411
         with:
           args: |
             --no-progress
@@ -82,7 +82,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - name: Verify SPDX headers
         run: |
           set -euo pipefail
@@ -116,7 +116,7 @@ jobs:
     if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/')
     steps:
       - name: Checkout
-        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - name: Verify CHANGELOG.md updated for release branch
         run: |
           # Per [SKILLS/RELEASE_SKILLS.md](../../SKILLS/RELEASE_SKILLS.md) §2.4: the changelog entry exists
